@@ -42,6 +42,11 @@
 !www/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/
 !www/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/
 !www/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/template.php
+!www/public_html/local/templates/prosmebel/components/bitrix/catalog.element/
+!www/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/
+!www/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/result_modifier.php
+!www/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/
+!www/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/result_modifier.php
 !www/public_html/local/templates/prosmebel/components/bitrix/search.page/
 !www/public_html/local/templates/prosmebel/components/bitrix/search.page/series/
 !www/public_html/local/templates/prosmebel/components/bitrix/search.page/series/template.php
@@ -79,6 +84,11 @@
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/template.php
+!www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/
+!www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/
+!www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/result_modifier.php
+!www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/
+!www/spb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/result_modifier.php
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/search.page/
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/search.page/series/
 !www/spb/public_html/local/templates/prosmebel/components/bitrix/search.page/series/template.php
@@ -116,6 +126,11 @@
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.item/bootstrap_v4/card/template.php
+!www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/
+!www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/
+!www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/.default/result_modifier.php
+!www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/
+!www/ekb/public_html/local/templates/prosmebel/components/bitrix/catalog.element/bootstrap_v4/result_modifier.php
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/search.page/
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/search.page/series/
 !www/ekb/public_html/local/templates/prosmebel/components/bitrix/search.page/series/template.php

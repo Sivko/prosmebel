@@ -97,6 +97,135 @@ class ExternalPriceOverride
     }
 
     /**
+     * Подмена массива ITEM_PRICES компонента bitrix:catalog.element / catalog.section.
+     * Меняет все ценовые поля и форматированные строки на Excel-цену.
+     */
+    public static function applyToItemPrices(&$itemPrices, $productId)
+    {
+        $excel = self::getForProduct($productId);
+        if (!$excel || !is_array($itemPrices)) {
+            return;
+        }
+
+        $value = (float)$excel['PRICE'];
+        $currency = !empty($excel['CURRENCY']) ? $excel['CURRENCY'] : 'RUB';
+
+        foreach ($itemPrices as &$item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $ratio = 1.0;
+            if (isset($item['PRICE'], $item['RATIO_PRICE']) && (float)$item['PRICE'] > 0) {
+                $ratio = (float)$item['RATIO_PRICE'] / (float)$item['PRICE'];
+            }
+
+            $ratioValue = $value * $ratio;
+            $zeroFormatted = CCurrencyLang::CurrencyFormat(0, $currency);
+            $valueFormatted = CCurrencyLang::CurrencyFormat($value, $currency);
+            $ratioValueFormatted = CCurrencyLang::CurrencyFormat($ratioValue, $currency);
+
+            $item['PRICE_TYPE_ID'] = (int)EXTERNAL_PRICE_TYPE_ID;
+            $item['BASE_PRICE'] = $value;
+            $item['UNROUND_BASE_PRICE'] = $value;
+            $item['PRICE'] = $value;
+            $item['UNROUND_PRICE'] = $value;
+            $item['DISCOUNT_PRICE'] = $value;
+            $item['UNROUND_DISCOUNT_PRICE'] = $value;
+            $item['DISCOUNT_VALUE'] = 0;
+            $item['DISCOUNT_DIFF'] = 0;
+            $item['DISCOUNT_DIFF_PERCENT'] = 0;
+            $item['PERCENT'] = 0;
+            $item['CURRENCY'] = $currency;
+            $item['RATIO_PRICE'] = $ratioValue;
+            $item['RATIO_BASE_PRICE'] = $ratioValue;
+            $item['RATIO_DISCOUNT_PRICE'] = $ratioValue;
+            $item['RATIO_DISCOUNT_DIFF'] = 0;
+            $item['MIN_PRICE'] = $value;
+            $item['PRINT_PRICE'] = $valueFormatted;
+            $item['PRINT_BASE_PRICE'] = $valueFormatted;
+            $item['PRINT_DISCOUNT_PRICE'] = $valueFormatted;
+            $item['PRINT_DISCOUNT'] = $zeroFormatted;
+            $item['PRINT_DISCOUNT_DIFF'] = $zeroFormatted;
+            $item['PRINT_RATIO_PRICE'] = $ratioValueFormatted;
+            $item['PRINT_RATIO_BASE_PRICE'] = $ratioValueFormatted;
+            $item['PRINT_RATIO_DISCOUNT_PRICE'] = $ratioValueFormatted;
+            $item['PRINT_RATIO_DISCOUNT_DIFF'] = $zeroFormatted;
+        }
+        unset($item);
+    }
+
+    /**
+     * Подмена цен внутри $arResult компонента bitrix:catalog.element:
+     *   - $arResult['ITEM_PRICES'] + 'MIN_PRICE' для основного товара,
+     *   - $arResult['OFFERS'][N]['ITEM_PRICES'] + 'MIN_PRICE' для каждого SKU.
+     */
+    public static function applyToCatalogElementResult(&$arResult)
+    {
+        if (!is_array($arResult) || empty($arResult['ID'])) {
+            return;
+        }
+
+        if (isset($arResult['ITEM_PRICES']) && is_array($arResult['ITEM_PRICES'])) {
+            self::applyToItemPrices($arResult['ITEM_PRICES'], $arResult['ID']);
+        }
+        if (isset($arResult['MIN_PRICE']) && is_array($arResult['MIN_PRICE'])) {
+            $wrap = array(&$arResult['MIN_PRICE']);
+            self::applyToItemPrices($wrap, $arResult['ID']);
+        }
+
+        if (!empty($arResult['OFFERS']) && is_array($arResult['OFFERS'])) {
+            foreach ($arResult['OFFERS'] as &$offer) {
+                if (!is_array($offer) || empty($offer['ID'])) {
+                    continue;
+                }
+                if (isset($offer['ITEM_PRICES']) && is_array($offer['ITEM_PRICES'])) {
+                    self::applyToItemPrices($offer['ITEM_PRICES'], $offer['ID']);
+                }
+                if (isset($offer['MIN_PRICE']) && is_array($offer['MIN_PRICE'])) {
+                    $wrap = array(&$offer['MIN_PRICE']);
+                    self::applyToItemPrices($wrap, $offer['ID']);
+                }
+            }
+            unset($offer);
+        }
+    }
+
+    /**
+     * Подмена цен в товарах серии (структура от helpers.php::getProductsFromSection).
+     * Заменяет $product['PRICE'] на Excel-цену, если она задана.
+     */
+    public static function applyToSeriesSections(&$seriesSections)
+    {
+        if (!is_array($seriesSections) || empty($seriesSections['childs'])) {
+            return;
+        }
+
+        foreach ($seriesSections['childs'] as &$child) {
+            if (empty($child['products']) || !is_array($child['products'])) {
+                continue;
+            }
+            foreach ($child['products'] as &$product) {
+                if (!is_array($product) || empty($product['ID'])) {
+                    continue;
+                }
+                $excel = self::getForProduct($product['ID']);
+                if (!$excel) {
+                    continue;
+                }
+                $product['PRICE'] = array(
+                    'BASE_PRICE' => (float)$excel['PRICE'],
+                    'CURRENCY' => !empty($excel['CURRENCY']) ? $excel['CURRENCY'] : 'RUB',
+                );
+                $product['CATALOG_PRICE_1'] = (float)$excel['PRICE'];
+                $product['CATALOG_CURRENCY_1'] = !empty($excel['CURRENCY']) ? $excel['CURRENCY'] : 'RUB';
+            }
+            unset($product);
+        }
+        unset($child);
+    }
+
+    /**
      * Хендлер события catalog::OnGetOptimalPriceResult.
      * Подменяет оптимальную цену на Excel-цену, если она задана для товара.
      */
