@@ -1,0 +1,131 @@
+services:
+  nginx:
+    image: nginx:1.26-alpine
+    container_name: prosmebel-nginx
+    depends_on:
+      - php
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./www/public_html:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/logs/nginx:/var/log/nginx
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  php:
+    build:
+      context: ./docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.2}
+    container_name: prosmebel-php
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+      PHP_IDE_CONFIG: serverName=prosmebel-local
+    volumes:
+      - ./www/public_html:/var/www/html
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-bitrix.ini:ro
+      - ./docker/php/www.conf:/usr/local/etc/php-fpm.d/zz-www.conf:ro
+      - ./docker/logs/php:/var/log/php
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  cron:
+    build:
+      context: ./docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.2}
+    container_name: prosmebel-cron
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: sh -lc "crontab /etc/cron.d/bitrix && crond -f -L /dev/stdout"
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+    volumes:
+      - ./www/public_html:/var/www/html
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-bitrix.ini:ro
+      - ./docker/cron/bitrix:/etc/cron.d/bitrix:ro
+      - ./docker/logs/php:/var/log/php
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: prosmebel-mysql
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=
+      - --max-allowed-packet=1073741824
+      - --innodb-buffer-pool-size=512M
+      - --innodb-log-file-size=256M
+      - --innodb-flush-log-at-trx-commit=2
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-bitrix}
+      MYSQL_USER: ${MYSQL_USER:-bitrix}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-bitrix}
+      TZ: ${TZ:-Europe/Moscow}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/conf.d/bitrix.cnf:/etc/mysql/conf.d/bitrix.cnf:ro
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: prosmebel-redis
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    container_name: prosmebel-phpmyadmin
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: ${MYSQL_USER:-bitrix}
+      PMA_PASSWORD: ${MYSQL_PASSWORD:-bitrix}
+      UPLOAD_LIMIT: 2048M
+    ports:
+      - "${PHPMYADMIN_PORT:-8081}:80"
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: prosmebel-mailpit
+    ports:
+      - "${MAILPIT_HTTP_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+    networks:
+      - bitrix
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+
+networks:
+  bitrix:
+    driver: bridge

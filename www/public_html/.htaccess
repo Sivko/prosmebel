@@ -1,0 +1,145 @@
+Options -Indexes
+ErrorDocument 404 /404.php
+
+#php_value auto_prepend_file "/home/bitrix/www/bitrix/modules/security/tools/start.php"
+
+<IfModule mod_php5.c>
+	php_flag allow_call_time_pass_reference 1
+	php_flag session.use_trans_sid off
+
+	#php_value display_errors 1
+
+	#php_value mbstring.internal_encoding UTF-8
+</IfModule>
+
+
+<IfModule mod_dir.c>
+	DirectoryIndex index.php index.html
+</IfModule>
+
+<ifModule mod_expires.c>
+	ExpiresActive On
+	#по умолчанию кеш в 5 секунд
+	ExpiresDefault "access plus 5 seconds"
+	# Включаем кэширование изображений и флэш на месяц
+	ExpiresByType image/x-icon "access plus 1 month"
+	ExpiresByType image/jpeg "access plus 4 weeks"
+	ExpiresByType image/png "access plus 30 days"
+	ExpiresByType image/gif "access plus 43829 minutes"
+	ExpiresByType application/x-shockwave-flash "access plus 2592000 seconds"
+	# Включаем кэширование css, javascript и текстовых файлоф на одну неделю
+	ExpiresByType text/css "access plus 604800 seconds"
+	ExpiresByType text/javascript "access plus 604800 seconds"
+	ExpiresByType application/javascript "access plus 604800 seconds"
+	ExpiresByType application/x-javascript "access plus 604800 seconds"
+	# Включаем кэширование html и htm файлов на один день
+	ExpiresByType text/html "access plus 43200 seconds"
+	# Включаем кэширование xml файлов на десять минут
+	ExpiresByType application/xhtml+xml "access plus 600 seconds"
+</ifModule>
+
+# Включаем кэш в браузерах посетителей
+<ifModule mod_headers.c>
+	# Все html и htm файлы будут храниться в кэше браузера один день
+	<FilesMatch "\.(html|htm)$">
+		Header set Cache-Control "max-age=43200"
+	</FilesMatch>
+	# Все css, javascript и текстовые файлы будут храниться в кэше браузера одну неделю
+	<FilesMatch "\.(js|css|txt)$">
+		Header set Cache-Control "max-age=604800"
+	</FilesMatch>
+	# Все флэш файлы и изображения будут храниться в кэше браузера один месяц
+	<FilesMatch "\.(flv|swf|ico|gif|jpg|jpeg|png|woff2|woff|ttf|svg|eot)$">
+		Header set Cache-Control "max-age=9592000"
+	</FilesMatch>
+	# Отключаем кеширование php и других служебных файлов
+	<FilesMatch "\.(pl|php|cgi|spl|scgi|fcgi)$">
+		Header unset Cache-Control
+	</FilesMatch>
+	<FilesMatch "\.(js|css|xml|gz)$">
+		Header append Vary: Accept-Encoding
+	</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+
+	AddOutputFilterByType DEFLATE text/html
+	AddOutputFilterByType DEFLATE application/javascript
+	AddOutputFilterByType DEFLATE text/javascript
+	AddOutputFilterByType DEFLATE text/css
+
+	<IfModule mod_setenvif.c>
+		BrowserMatch ^Mozilla/4 gzip-only-text/html
+		BrowserMatch ^Mozilla/4\.0[678] no-gzip
+		BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+	</IfModule>
+
+</IfModule>
+
+
+<IfModule mod_rewrite.c>
+	Options +FollowSymLinks
+	RewriteEngine On
+	RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+	
+    RewriteBase /
+    
+    RewriteCond %{THE_REQUEST} //
+    RewriteRule .* /$0 [R=301,NE,L]
+
+    #RewriteCond %{REQUEST_URI} ^(.*)/{2,}(.*)$
+    #RewriteRule . %1/%2 [R=301,L]
+    
+    # Добавляем слэш в конце
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-l
+    RewriteCond %{REQUEST_FILENAME} !-d
+      RewriteCond %{REQUEST_URI} !^/external-price(?:/blank)?/?$
+    RewriteCond %{REQUEST_URI} ^(.*/[^/\.]+)$
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1/ [R=301,L]    
+    # Добавляем слэш в конце
+    
+    RewriteRule ^(.*)index\.php$ $1 [R=301,L]
+    
+
+	#RewriteCond %{REQUEST_URI} !\?
+	#RewriteCond %{REQUEST_URI} !\&
+	#RewriteCond %{REQUEST_URI} !\=
+	#RewriteCond %{REQUEST_URI} !\.
+	#RewriteCond %{REQUEST_URI} !\/$
+	#RewriteCond %{HTTP_HOST} ^([^www].*)$
+	#RewriteRule ^(.*)$ https://prosmebel.ru/$1/ [L,R=301]
+
+	#RewriteCond %{HTTPS} off
+	#RewriteCond %{HTTP:X-Forwarded-Proto} !https
+	#RewriteRule ^(.*)$ https://prosmebel.ru%{REQUEST_URI} [L,R=301]
+
+	#RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+	#RewriteCond %{REQUEST_URI} !\?
+	#RewriteCond %{REQUEST_URI} !\&
+	#RewriteCond %{REQUEST_URI} !\=
+	#RewriteCond %{REQUEST_URI} !\.
+	#RewriteCond %{REQUEST_URI} !\/$
+	#RewriteRule ^(.*)$ https://prosmebel.ru/$1/ [L,R=301]
+
+	#RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+	#RewriteRule ^(.*)$ https://prosmebel.ru%{REQUEST_URI} [L,R=301]
+
+	RewriteRule ^kresla-dlya-rukovoditelej/(.*) /kabinety_rukovoditelya/$1 [R=301,L]
+	RewriteRule ^mebel-dlya-rukovoditelya-kabinet/(.*) /kabinety_rukovoditelya/$1 [R=301,L]
+	RewriteRule ^mebel-dlya-priemnyh-resepshn/(.*) /mebel_dlya_priemnoy/$1 [R=301,L]
+	RewriteRule ^kabinety-prezidenta/(.*) /kabinet_prezidenta/$1 [R=301,L]
+	RewriteRule ^metallicheskaya_mebel/(.*) /mebel-metall/$1 [R=301,L]
+
+
+	RewriteRule ^mebel-dlya-personala/Biznes/5th-element/ /mebel-dlya-personala/biznes1/5th-element/ [R=301,L]
+	RewriteRule ^kabinety_rukovoditelya/ekonom/(.*) /kabinety_rukovoditelya/kabinet-rukovoditelya-ekonom/$1 [R=301,L]
+
+
+	RewriteCond %{REQUEST_FILENAME} !-f
+	RewriteCond %{REQUEST_FILENAME} !-l
+	RewriteCond %{REQUEST_FILENAME} !-d
+	RewriteCond %{REQUEST_FILENAME} !/bitrix/urlrewrite.php$
+	RewriteRule ^(.*)$ /bitrix/urlrewrite.php [L]
+	RewriteRule .* - [E=REMOTE_USER:%{HTTP:Authorization}]
+</IfModule>

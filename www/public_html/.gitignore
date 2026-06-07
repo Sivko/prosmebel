@@ -1,0 +1,35 @@
+# files
+.DS_Store
+Thumbs.db
+*.sql
+*.csv
+*.log
+*.txt
+*.xml
+*.zip
+*.php-
+*.tar.gz
+*.save
+.lock
+.htaccess.restore
+/google*.html
+/yandex*.html
+.htsecure
+
+
+/.idea/
+
+# core
+/upload
+!/bitrix/templates
+/bitrix
+/images
+/_html
+/_s
+
+
+local/xhprof/
+local/include/PHPExcel/
+sftp-config.json
+test.php
+replace.php
